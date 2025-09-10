@@ -1,33 +1,17 @@
-import { type Point, type Rect, type Size } from "./types";
+import { type Point, PointImpl, RectImpl, type Size, SizeImpl } from "./types";
 
-class RectFactory implements Rect {
-    topLeft: Point
-    size: Size
-    selected: boolean
-
-    /**
-     * @startX：鼠标 点击时 的坐标轴 X 值
-     * @startY：鼠标 点击时 的坐标轴 Y 值
-     * @endX：鼠标 抬起时 的坐标轴 X 值
-     * @endY：鼠标 抬起时 的坐标轴 Y 值
-     * */
+class RectFactory extends RectImpl {
     constructor(startX:number, startY:number, width:number|null, height:number|null) {
-        this.topLeft={x:startX, y:startY}
-        if(null!=width && null != height)
-            this.size={w:width, h:height}
-        else
-            this.size={w:0,h:0}
-        this.selected = false
+        const valid = null!==width && null !== height
+        const size = valid ? new SizeImpl(width, height) : new SizeImpl(0,0)
+        const topLeft = new PointImpl(startX, startY)
+
+        super(topLeft, size, false)
     }
 
     setSize(w:number , h:number){
-        this.size={w:w, h:h}
-    }
-
-    get center():Point{
-        let w, h
-        [w, h] = [this.size.w / 2 , this.size.h / 2]
-        return {x: this.topLeft.x+w, y:this.topLeft.y+h}
+        this.size.w = w
+        this.size.h = h
     }
 
     draw(canvas:HTMLCanvasElement, fillColor:string, arrayIndex:number) {
@@ -63,25 +47,11 @@ class RectFactory implements Rect {
         this.topLeft.y=y
     }
 
-    scale(f:number){
-        this.topLeft.x*=f
-        this.topLeft.y*=f
-        this.size.w*=f
-        this.size.h*=f
-    }
-
-    hit(x:number, y:number){
-        const TL:Point = this.topLeft
-        const BR:Point = {x:TL.x+this.size.w, y:TL.y+this.size.h}
-        return x>=TL.x && x<=BR.x && y>=TL.y && y<=BR.y
-    }
-
     // 面积占比，返回百分比
     areaPercentIn(sceneSize:Size):number{
-        const A = (s: Size) => Math.abs(s.w) * Math.abs(s.h)
-        const thisArea = A(this.size)
+        const thisArea = this.size.area()
         if (thisArea > 0)
-            return thisArea / A(sceneSize) * 100.0
+            return thisArea / sceneSize.area() * 100.0
         return 0
     }
 }

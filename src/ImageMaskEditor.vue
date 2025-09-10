@@ -32,7 +32,7 @@
 <script setup lang="ts">
 import { onMounted, reactive, ref, toRef, watch } from 'vue';
 import { RectFactory } from './impl/drawing';
-import {type Size, type CanvasProps} from './impl/types'
+import {type Size, SizeImpl, type CanvasProps} from './impl/types'
 import Canvas from './Canvas.vue';
 import { fromJson, toJson } from './impl/Protocol';
 import useClipboard from 'vue-clipboard3'
@@ -44,7 +44,7 @@ let clickedRectIndex = -1
 const { toClipboard } = useClipboard()
 
 const canvasProps:CanvasProps = reactive({
-  canvasSize:{w:0, h:0},
+  canvasSize: new SizeImpl(0,0),
   rects:[],
   hasLoadedImage:false,
   selectedRectIndex: -1,

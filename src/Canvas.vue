@@ -4,11 +4,11 @@
 
 <script lang="ts" setup>
 import { onMounted, reactive, ref, toRef, watch } from 'vue';
-import { type Size, type CanvasProps ,type Rect} from './impl/types';
+import { type Size, type CanvasProps ,type Rect, SizeImpl, type Point, PointImpl} from './impl/types';
 import { RectFactory } from './impl/drawing';
 
 const props = defineProps<CanvasProps>()
-let imageSizeOld: Size = { w: 0, h: 0 }
+let imageSizeOld: Size = new SizeImpl(0,0)
 const imageSize = reactive(props.canvasSize)
 const shapeCollection = reactive(props.rects)
 const hasLoadedImage = toRef(props, 'hasLoadedImage')
@@ -24,14 +24,14 @@ const emit = defineEmits<{
   (e: 'reorder-done'): void
 }>()
 
-const hitShape = (x: number, y: number): number => {
+const hitShape = (p: Point): number => {
   let minimalAreaIndex = -1
   let minimalArea = Number.MAX_VALUE
 
   shapeCollection.map(s => {
     return {
-      hit: (s as RectFactory).hit(x, y),
-      area: s.size.w * s.size.h
+      hit: s.contains(p),
+      area: s.size.area()
     }
   }).forEach((a, idx) => {
     if(a.hit && a.area < minimalArea){
@@ -58,7 +58,7 @@ onMounted(() => {
     const canvasX = startClientX - rect.left
     const canvasY = startClientY - rect.top
 
-    const hitIndex = hitShape(canvasX, canvasY)
+    const hitIndex = hitShape(new PointImpl(canvasX, canvasY))
 
     // console.log('hit', hitIndex)
     clearSelected()

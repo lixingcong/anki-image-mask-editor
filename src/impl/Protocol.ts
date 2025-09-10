@@ -1,4 +1,4 @@
-import { type Rect, type Size } from "./types";
+import { PointImpl, type Rect, RectImpl, type Size, SizeImpl } from "./types";
 
 interface T {
     x: number
@@ -19,11 +19,7 @@ const fromJson = (jsonString: string, imageSize: Size) => {
             const w = t.w * imageSize.w
             const h = t.h * imageSize.h
 
-            return {
-                topLeft: { x: x, y: y },
-                size: { w: w, h: h },
-                selected: false
-            }
+            return new RectImpl(new PointImpl(x, y), new SizeImpl(w, h), false)
         })
     } catch (error) {
 
