@@ -78,8 +78,10 @@ class RectFactory implements Rect {
 
     // 面积占比，返回百分比
     areaPercentIn(sceneSize:Size):number{
-        if(sceneSize.w >0 && sceneSize.h > 0)
-            return (this.size.w * this.size.h) / (sceneSize.w * sceneSize.h) * 100.0
+        const A = (s: Size) => Math.abs(s.w) * Math.abs(s.h)
+        const thisArea = A(this.size)
+        if (thisArea > 0)
+            return thisArea / A(sceneSize) * 100.0
         return 0
     }
 }
