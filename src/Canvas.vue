@@ -191,12 +191,11 @@ watch(selectedIndexByParent, ()=>{
 watch(reorder, (newVal)=>{
   if(newVal){
     reorderRects.length = 0
-  }else{
+  }else if(reorderRects.length>0){
     if(reorderRects.length != rects.length){
       alert('Fail to re-order!\nThey are restored to original order.\nYou must click all rects one by one!')
     }else{
-      for(let i = 0;i<reorderRects.length;++i)
-        rects[i] = reorderRects[i]
+      Object.assign(rects, reorderRects)
     }
   }
 

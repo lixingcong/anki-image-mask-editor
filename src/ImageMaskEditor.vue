@@ -1,9 +1,9 @@
 <template>
   <div>
     Upload:
-    <input type="file" ref="fileInput" @change="openFile" accept=".png,.jpg,.gif,.jpeg,.webp" />
-    <button @click="importFromJson">Import Json</button>
-    <button @click="exportToJson">Export Json</button>
+    <input type="file" ref="fileInput" @change="openFile" accept=".png,.jpg,.gif,.jpeg,.webp" :disabled="reorder"/>
+    <button @click="importFromJson" :disabled="reorder">Import Json</button>
+    <button @click="exportToJson" :disabled="reorder">Export Json</button>
   </div>
 
   <div class="outsideWrapper" ref="outsideWrapper">
@@ -123,10 +123,6 @@ onMounted(() => {
 
   resizeObserver.observe(backgroundImage.value)
 })
-
-// watch(canvasProps.rects, ()=>{
-//   console.log('changed rects, count=', canvasProps.rects.length)
-// })
 
 </script>
 
