@@ -71,7 +71,7 @@ class SizeImpl implements Size
 
     area():number
     {
-        return Math.abs(this.w) * Math.abs(this.h)
+        return Math.abs(this.w * this.h)
     }
 }
 

@@ -114,7 +114,7 @@ onMounted(() => {
       const percent = r.areaPercentIn(imageSize)
       // console.log('percent=', percent)
       if(percent < 0.05){
-        console.warn('Too small, delete the rect')
+        console.warn(`Rect percent ${percent}% is too small, delete the rect`)
         rects.splice(selectedIndexByClicked.value, 1)
         selectedIndexByClicked.value = -1
       }
