@@ -31,7 +31,7 @@
 
 <script setup lang="ts">
 import { onMounted, reactive, ref, toRef, watch } from 'vue';
-import { RectFactory } from './impl/drawing';
+import { RectShape } from './impl/drawing';
 import {type Size, SizeImpl, type CanvasProps} from './impl/types'
 import Canvas from './Canvas.vue';
 import { fromJson, toJson } from './impl/Protocol';
@@ -75,7 +75,7 @@ const importFromJson = () => {
     const rects = fromJson(j, canvasProps.canvasSize)
     canvasProps.rects.length = 0
     for(const r of rects){
-      const pp = new RectFactory(0,0,0,0)
+      const pp = new RectShape(0,0,0,0)
       Object.assign(pp, r)
       canvasProps.rects.push(pp)
     }

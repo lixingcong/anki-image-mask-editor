@@ -5,19 +5,19 @@
 <script lang="ts" setup>
 import { onMounted, reactive, ref, toRef, watch } from 'vue';
 import { type Size, type CanvasProps ,type Rect, SizeImpl, type Point, PointImpl} from './impl/types';
-import { RectFactory } from './impl/drawing';
+import { RectShape } from './impl/drawing';
 
 const props = defineProps<CanvasProps>()
 let imageSizeOld: Size = new SizeImpl(0,0)
 const imageSize = reactive(props.canvasSize)
-const shapeCollection = reactive(props.rects)
+const rects = reactive(props.rects as RectShape[])
 const hasLoadedImage = toRef(props, 'hasLoadedImage')
 const selectedIndexByParent = toRef(props, 'selectedRectIndex')
 const reorder = toRef(props, 'reorder')
 const canvas = ref()
 const selectedIndexByClicked = ref(-1)
 
-const reorderRects:Rect[] = []
+const reorderRects:RectShape[] = []
 
 const emit = defineEmits<{
   (e: 'clicked-rect-index', idx: number): void
@@ -28,7 +28,7 @@ const hitShape = (p: Point): number => {
   let minimalAreaIndex = -1
   let minimalArea = Number.MAX_VALUE
 
-  shapeCollection.map(s => {
+  rects.map(s => {
     return {
       hit: s.contains(p),
       area: s.size.area()
@@ -65,32 +65,32 @@ onMounted(() => {
 
     if(reorder.value){
       if(hitIndex>=0){
-        const shape  = shapeCollection[hitIndex]
+        const shape  = rects[hitIndex]
         if(!reorderRects.includes(shape)){
           reorderRects.push(shape);
           repaintShapes()
         }
-        if(reorderRects.length == shapeCollection.length)
+        if(reorderRects.length == rects.length)
           emit('reorder-done')
       }
     }else if (-1 == hitIndex) {
-      const shape = new RectFactory(canvasX, canvasY, null, null)
+      const shape = new RectShape(canvasX, canvasY, null, null)
       shape.selected = true
-      shapeCollection.push(shape)
-      selectedIndexByClicked.value = shapeCollection.length - 1
+      rects.push(shape)
+      selectedIndexByClicked.value = rects.length - 1
 
       window.onmousemove = (evt) => {
-        if (shapeCollection.length > 0) {
+        if (rects.length > 0) {
           let w, h
           [w, h] = [evt.clientX - startClientX, evt.clientY - startClientY];
 
-          (shapeCollection[shapeCollection.length - 1] as RectFactory).setSize(w, h)
+          rects[rects.length - 1].setSize(w, h)
         }
       }
     } else {
       selectedIndexByClicked.value = hitIndex
 
-      const shape = shapeCollection[hitIndex]
+      const shape = rects[hitIndex]
       const shapeOldX = shape.topLeft.x
       const shapeOldY = shape.topLeft.y
       shape.selected = true
@@ -99,7 +99,7 @@ onMounted(() => {
         let dx, dy
         [dx, dy] = [evt.clientX - startClientX, evt.clientY - startClientY];
 
-        (shapeCollection[hitIndex] as RectFactory).moveTo(shapeOldX + dx, shapeOldY + dy)
+        rects[hitIndex].moveTo(shapeOldX + dx, shapeOldY + dy)
       }
     }
   }
@@ -110,12 +110,12 @@ onMounted(() => {
     window.onmousemove = null;
 
     if(selectedIndexByClicked.value>=0){
-      const r = (shapeCollection[selectedIndexByClicked.value] as RectFactory)
+      const r = rects[selectedIndexByClicked.value]
       const percent = r.areaPercentIn(imageSize)
       // console.log('percent=', percent)
       if(percent < 0.05){
         console.warn('Too small, delete the rect')
-        shapeCollection.splice(selectedIndexByClicked.value, 1)
+        rects.splice(selectedIndexByClicked.value, 1)
         selectedIndexByClicked.value = -1
       }
     }
@@ -129,17 +129,15 @@ onMounted(() => {
       return
 
     if (!reorder.value && selectedIndexByClicked.value >= 0) {
-      shapeCollection.splice(selectedIndexByClicked.value, 1);
+      rects.splice(selectedIndexByClicked.value, 1);
       selectedIndexByClicked.value = -1
     }
   });
 })
 
 const clearSelected = () => {
-  for (const pp of shapeCollection) {
-    const r = (pp as RectFactory)
+  for (const r of rects)
     r.selected = false
-  }
 
   selectedIndexByClicked.value = -1
   repaintShapes()
@@ -149,19 +147,18 @@ const repaintShapes = () => {
   const c = canvas.value as HTMLCanvasElement
   c.getContext('2d')!.clearRect(0, 0, c.width, c.height)
 
-  shapeCollection.forEach((pp, idx) => {
-    const r = (pp as RectFactory)
+  rects.forEach((r, idx) => {
     const color = r.selected ? 'rgba(66, 218, 145, 0.9)' : 'rgba(245, 155, 145, 0.9)'
 
     let arrayIdx = idx
     if(reorder.value)
-      arrayIdx = reorderRects.indexOf(pp)
+      arrayIdx = reorderRects.indexOf(r)
 
     r.draw(c, color, arrayIdx)
   })
 }
 
-watch(shapeCollection, repaintShapes)
+watch(rects, repaintShapes)
 
 watch(imageSize, (newSize) => {
   //console.log('image was resized from', imageSizeOld.w, '*', imageSizeOld.h,'to', newSize.w, '*', newSize.h)
@@ -174,9 +171,8 @@ watch(imageSize, (newSize) => {
 
   if (imageSizeOld.h > 0 && newSize.h > 0) {
     const ratio = newSize.h / imageSizeOld.h
-    for (let i = 0; i < shapeCollection.length; ++i) {
-      (shapeCollection[i] as RectFactory).scale(ratio)
-    }
+    for (let i = 0; i < rects.length; ++i)
+      rects[i].scale(ratio)
   }
 
   imageSizeOld.w = imageSize.w
@@ -196,11 +192,11 @@ watch(reorder, (newVal)=>{
   if(newVal){
     reorderRects.length = 0
   }else{
-    if(reorderRects.length != shapeCollection.length){
+    if(reorderRects.length != rects.length){
       alert('Fail to re-order!\nThey are restored to original order.\nYou must click all rects one by one!')
     }else{
       for(let i = 0;i<reorderRects.length;++i)
-        shapeCollection[i] = reorderRects[i]
+        rects[i] = reorderRects[i]
     }
   }
 

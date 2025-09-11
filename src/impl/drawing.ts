@@ -1,6 +1,6 @@
 import { type Point, PointImpl, RectImpl, type Size, SizeImpl } from "./types";
 
-class RectFactory extends RectImpl {
+class RectShape extends RectImpl {
     constructor(startX:number, startY:number, width:number|null, height:number|null) {
         const valid = null!==width && null !== height
         const size = valid ? new SizeImpl(width, height) : new SizeImpl(0,0)
@@ -57,4 +57,4 @@ class RectFactory extends RectImpl {
 }
 
 
-export {RectFactory}
+export {RectShape}
